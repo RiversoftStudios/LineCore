@@ -10,13 +10,13 @@ system:
 system-essentials: sysroot/opt/systemdata/LineKernel.gz sysroot/opt/systemdata/CLineB.a
 
 sysroot/opt/systemdata/LineKernel.gz: sysroot/
-	# GENERATE THIS WITH: `$(MAKE) kernelconfig`
-	$(MAKE) LineKernel/.config
-	cd LineKernel; $(MAKE) ARCH=$(ARCH)
+	# YOU MUST RUN: `$(MAKE) kernelconfig`
+	$(MAKE) LineKernel/.config @LLVM@
+	cd LineKernel; $(MAKE) ARCH=$(ARCH) @LLVM@
 	cp LineKernel/LineKernel.gz sysroot/opt/systemdata/LineKernel.gz
 
 sysroot/opt/systemdata/CLineB.a: sysroot/
-	cd CLineB; $(MAKE) ARCH=$(ARCH) LINEKERNEL_PATH=../LineKernel/
+	cd CLineB; $(MAKE) ARCH=$(ARCH) LINEKERNEL_PATH=../LineKernel/ @LLVM@
 	cp CLineB/CLineB.a sysroot/opt/systemdata/CLineB.a
 
 sysroot/:
@@ -24,11 +24,11 @@ sysroot/:
 
 kernelconfig: kernel$(KERNELCONFIG)config
 kernel%config:
-	cd LineKernel; $(MAKE) $*config ARCH=$(ARCH)
+	cd LineKernel; $(MAKE) $*config ARCH=$(ARCH) @LLVM@
 
 clean:
-	cd LineKernel; $(MAKE) distclean ARCH=$(ARCH)
-	cd CLineB; $(MAKE) clean ARCH=$(ARCH)
+	cd LineKernel; $(MAKE) distclean ARCH=$(ARCH) @LLVM@
+	cd CLineB; $(MAKE) clean ARCH=$(ARCH) @LLVM@
 	rm -rf sysroot
 
 distclean: clean

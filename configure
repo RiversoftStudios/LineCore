@@ -10,6 +10,10 @@ while [[ $# -gt 0 ]]; do
 			arch=$1
 			shift
 			;;
+		--llvm)
+			USING_LLVM=true
+			shift
+			;;
 		--arches)
 			echo "Available arches:"
 			for file in LineArch/*.json; do
@@ -21,6 +25,7 @@ while [[ $# -gt 0 ]]; do
 		--help)
 			echo "--arch (ARCH) - Architecture"
 			echo "--arches - List all available arches"
+			echo "--llvm - Enable LLVM support"
 			exit 0
 			;;
 		*)
@@ -70,10 +75,17 @@ replacein()
 {
 	$SED -i "s|@ARCH@|$arch|g" $1
 	$SED -i "s|@CC@|$CC|g" $1
-	$SED -i "s|@AS@|$AS|g" $1
+	$SED -i "s|@AR@|$AR|g" $1
+	$SED -i "s|@LLVM@|$LLVM_MAKE|g" $1
 }
 
-bincheckfor ${ARCH_TARGET}-gcc CC || exit 1
-bincheckfor ${ARCH_TARGET}-as AS || exit 1
+if $USING_LLVM; then
+	bincheckfor clang CC || exit 1
+	bincheckfor llvm-ar AR || exit 1
+	LLVM_MAKE="LLVM=1"
+else
+	bincheckfor ${ARCH_TARGET}-gcc CC || exit 1
+	bincheckfor ${ARCH_TARGET}-ar AR || exit 1
+fi
 addin Makefile
 replacein Makefile
