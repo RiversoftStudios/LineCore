@@ -3,6 +3,8 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 Riversoft Studios
 DIR=$( dirname -- "${BASH_SOURCE[0]}" )
 
+USING_LLVM=false
+
 while [[ $# -gt 0 ]]; do
 	case $1 in
 		--arch)
